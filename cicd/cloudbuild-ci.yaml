@@ -1,0 +1,51 @@
+# =============================================================================
+# Cloud Build — CI (pull-request validation). No deploys; fast feedback.
+# Attach to a GitHub PR trigger.
+# =============================================================================
+options:
+  logging: CLOUD_LOGGING_ONLY
+
+steps:
+  - id: "unit-tests"
+    name: "python:3.11-slim"
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        set -e
+        pip install -q -r dataflow/requirements-dev.txt pytest
+        (cd dataflow && python -m pytest tests/ -q)
+        (cd cloud_functions/ride_alerts && python -m pytest tests/ -q)
+
+  - id: "syntax-and-json"
+    name: "python:3.11-slim"
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        set -e
+        python - <<'PY'
+        import ast, glob, json
+        for f in glob.glob("**/*.py", recursive=True):
+            if "/.git/" in f: continue
+            ast.parse(open(f).read())
+        for f in glob.glob("schemas/**/*.json", recursive=True):
+            json.load(open(f))
+        for f in glob.glob("monitoring/**/*.json", recursive=True):
+            json.load(open(f))
+        print("syntax + json ok")
+        PY
+
+  - id: "terraform-validate"
+    name: "hashicorp/terraform:1.7"
+    entrypoint: sh
+    args:
+      - -c
+      - |
+        set -e
+        cd infra/terraform
+        terraform fmt -check -recursive
+        terraform init -backend=false
+        terraform validate
+
+timeout: "900s"

@@ -1,0 +1,10 @@
+environment            = "dev"
+region                 = "us-central1"
+zone                   = "us-central1-a"
+bq_location            = "US"
+gcs_location           = "US"
+raw_data_retention_days = 14
+create_composer        = false
+create_cloud_sql       = true
+cloud_sql_tier         = "db-custom-1-3840"
+dataflow_max_workers   = 3

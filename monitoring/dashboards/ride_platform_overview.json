@@ -1,0 +1,124 @@
+{
+  "displayName": "Ride Platform - Pipeline Health Overview",
+  "mosaicLayout": {
+    "columns": 12,
+    "tiles": [
+      {
+        "width": 6, "height": 4, "xPos": 0, "yPos": 0,
+        "widget": {
+          "title": "Pub/Sub: Oldest Unacked Message Age (ride-events-sub)",
+          "xyChart": {
+            "dataSets": [
+              {
+                "timeSeriesQuery": {
+                  "timeSeriesFilter": {
+                    "filter": "resource.type=\"pubsub_subscription\" resource.label.\"subscription_id\"=\"ride-events-sub\" metric.type=\"pubsub.googleapis.com/subscription/oldest_unacked_message_age\"",
+                    "aggregation": { "alignmentPeriod": "60s", "perSeriesAligner": "ALIGN_MAX" }
+                  }
+                },
+                "plotType": "LINE"
+              }
+            ],
+            "yAxis": { "label": "seconds", "scale": "LINEAR" }
+          }
+        }
+      },
+      {
+        "width": 6, "height": 4, "xPos": 6, "yPos": 0,
+        "widget": {
+          "title": "Pub/Sub: Unacked Messages (backlog)",
+          "xyChart": {
+            "dataSets": [
+              {
+                "timeSeriesQuery": {
+                  "timeSeriesFilter": {
+                    "filter": "resource.type=\"pubsub_subscription\" resource.label.\"subscription_id\"=\"ride-events-sub\" metric.type=\"pubsub.googleapis.com/subscription/num_undelivered_messages\"",
+                    "aggregation": { "alignmentPeriod": "60s", "perSeriesAligner": "ALIGN_MAX" }
+                  }
+                },
+                "plotType": "LINE"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "width": 6, "height": 4, "xPos": 0, "yPos": 4,
+        "widget": {
+          "title": "Dataflow: System Lag",
+          "xyChart": {
+            "dataSets": [
+              {
+                "timeSeriesQuery": {
+                  "timeSeriesFilter": {
+                    "filter": "resource.type=\"dataflow_job\" metric.type=\"dataflow.googleapis.com/job/system_lag\"",
+                    "aggregation": { "alignmentPeriod": "60s", "perSeriesAligner": "ALIGN_MAX" }
+                  }
+                },
+                "plotType": "LINE"
+              }
+            ],
+            "yAxis": { "label": "seconds", "scale": "LINEAR" }
+          }
+        }
+      },
+      {
+        "width": 6, "height": 4, "xPos": 6, "yPos": 4,
+        "widget": {
+          "title": "Dataflow: Elements Processed / sec",
+          "xyChart": {
+            "dataSets": [
+              {
+                "timeSeriesQuery": {
+                  "timeSeriesFilter": {
+                    "filter": "resource.type=\"dataflow_job\" metric.type=\"dataflow.googleapis.com/job/element_count\"",
+                    "aggregation": { "alignmentPeriod": "60s", "perSeriesAligner": "ALIGN_RATE" }
+                  }
+                },
+                "plotType": "LINE"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "width": 6, "height": 4, "xPos": 0, "yPos": 8,
+        "widget": {
+          "title": "Dead Letter Queue: Messages Published",
+          "xyChart": {
+            "dataSets": [
+              {
+                "timeSeriesQuery": {
+                  "timeSeriesFilter": {
+                    "filter": "resource.type=\"pubsub_topic\" resource.label.\"topic_id\"=\"ride-events-dlq\" metric.type=\"pubsub.googleapis.com/topic/send_message_operation_count\"",
+                    "aggregation": { "alignmentPeriod": "60s", "perSeriesAligner": "ALIGN_RATE" }
+                  }
+                },
+                "plotType": "LINE"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "width": 6, "height": 4, "xPos": 6, "yPos": 8,
+        "widget": {
+          "title": "BigQuery: Failed Jobs",
+          "xyChart": {
+            "dataSets": [
+              {
+                "timeSeriesQuery": {
+                  "timeSeriesFilter": {
+                    "filter": "resource.type=\"bigquery_project\" metric.type=\"bigquery.googleapis.com/job/num_failed\"",
+                    "aggregation": { "alignmentPeriod": "60s", "perSeriesAligner": "ALIGN_SUM" }
+                  }
+                },
+                "plotType": "STACKED_BAR"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

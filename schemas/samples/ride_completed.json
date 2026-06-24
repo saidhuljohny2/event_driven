@@ -1,0 +1,20 @@
+{
+  "event_id": "66666666-6666-4666-8666-666666666666",
+  "event_type": "RIDE_COMPLETED",
+  "event_timestamp": "2026-06-24T09:22:30.000Z",
+  "schema_version": "1.0",
+  "producer": "driver-app",
+  "ride_id": "RIDE-20260624-0001",
+  "driver_id": 5001,
+  "rider_id": 1001,
+  "city_id": 1,
+  "distance_km": 7.9,
+  "duration_seconds": 990,
+  "fare_amount": 242.00,
+  "surge_multiplier": 1.2,
+  "end_location": {
+    "latitude": 12.935242,
+    "longitude": 77.624847
+  },
+  "odometer_end_km": 45221.3
+}

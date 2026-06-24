@@ -1,0 +1,15 @@
+{
+  "event_id": "55555555-5555-4555-8555-555555555555",
+  "event_type": "GPS_UPDATE",
+  "event_timestamp": "2026-06-24T09:08:15.000Z",
+  "schema_version": "1.0",
+  "producer": "driver-app",
+  "ride_id": "RIDE-20260624-0001",
+  "driver_id": 5001,
+  "city_id": 1,
+  "latitude": 12.962000,
+  "longitude": 77.608000,
+  "speed_kmph": 38.5,
+  "heading_degrees": 145.0,
+  "accuracy_meters": 4.2
+}

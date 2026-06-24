@@ -1,0 +1,4 @@
+# Local DAG testing only. Composer provides these at runtime.
+apache-airflow==2.9.1
+apache-airflow-providers-google==10.17.0
+pytest==8.2.0

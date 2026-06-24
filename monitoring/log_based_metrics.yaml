@@ -1,0 +1,39 @@
+# =============================================================================
+# Log-based metrics for the ride platform. Create with:
+#   gcloud logging metrics create <name> --config-from-file=<this snippet>
+# (one metric per file, or create individually with --description/--log-filter)
+# =============================================================================
+
+# Count of dead-letter / validation failures emitted by Dataflow.
+- name: ride_dlq_events
+  description: "Count of events routed to the DLQ by the streaming pipeline."
+  filter: |
+    resource.type="dataflow_step"
+    textPayload:"dead_letter" OR jsonPayload.stage="validate" OR jsonPayload.stage="parse"
+  metricDescriptor:
+    metricKind: DELTA
+    valueType: INT64
+
+# Count of alerts published by the alerts Cloud Function.
+- name: ride_alerts_fired
+  description: "Count of operational alerts emitted by the ride-alerts function."
+  filter: |
+    resource.type="cloud_run_revision"
+    resource.labels.service_name="ride-alerts"
+    jsonPayload.message:"ALERT"
+  metricDescriptor:
+    metricKind: DELTA
+    valueType: INT64
+  labelExtractors:
+    alert_type: "EXTRACT(jsonPayload.alert_type)"
+
+# Count of Composer task failures.
+- name: ride_composer_task_failures
+  description: "Airflow task failures in the ride_analytics_batch DAG."
+  filter: |
+    resource.type="cloud_composer_environment"
+    severity>=ERROR
+    textPayload:"TASK FAILED"
+  metricDescriptor:
+    metricKind: DELTA
+    valueType: INT64

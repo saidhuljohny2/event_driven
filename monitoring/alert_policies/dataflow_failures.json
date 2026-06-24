@@ -1,0 +1,30 @@
+{
+  "displayName": "Ride Platform - Dataflow System Lag High",
+  "documentation": {
+    "content": "The streaming Dataflow job system lag exceeds 120s, indicating the pipeline is falling behind real time. Investigate worker scaling, hot keys, or BigQuery insert errors.",
+    "mimeType": "text/markdown"
+  },
+  "combiner": "OR",
+  "conditions": [
+    {
+      "displayName": "Dataflow system lag > 120s",
+      "conditionThreshold": {
+        "filter": "resource.type = \"dataflow_job\" AND metric.type = \"dataflow.googleapis.com/job/system_lag\"",
+        "comparison": "COMPARISON_GT",
+        "thresholdValue": 120,
+        "duration": "300s",
+        "aggregations": [
+          {
+            "alignmentPeriod": "60s",
+            "perSeriesAligner": "ALIGN_MAX",
+            "crossSeriesReducer": "REDUCE_MAX",
+            "groupByFields": ["resource.label.job_name"]
+          }
+        ],
+        "trigger": { "count": 1 }
+      }
+    }
+  ],
+  "alertStrategy": { "autoClose": "1800s" },
+  "severity": "ERROR"
+}

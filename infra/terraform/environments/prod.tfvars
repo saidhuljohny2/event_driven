@@ -1,0 +1,10 @@
+environment            = "prod"
+region                 = "us-central1"
+zone                   = "us-central1-a"
+bq_location            = "US"
+gcs_location           = "US"
+raw_data_retention_days = 90
+create_composer        = true
+create_cloud_sql       = true
+cloud_sql_tier         = "db-custom-4-15360"
+dataflow_max_workers   = 15

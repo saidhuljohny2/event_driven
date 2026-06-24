@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ride-platform/schemas/events/_envelope.schema.json",
+  "title": "RideEventEnvelope",
+  "description": "Common envelope shared by all ride lifecycle events.",
+  "type": "object",
+  "required": ["event_id", "event_type", "event_timestamp", "schema_version", "producer"],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "description": "Globally unique id (UUID v4) used for deduplication.",
+      "pattern": "^[0-9a-fA-F-]{36}$"
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "RIDE_REQUESTED",
+        "DRIVER_ASSIGNED",
+        "DRIVER_ARRIVED",
+        "RIDE_STARTED",
+        "GPS_UPDATE",
+        "RIDE_COMPLETED",
+        "PAYMENT_COMPLETED"
+      ]
+    },
+    "event_timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Event production time in ISO-8601 UTC."
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+$",
+      "description": "Semantic schema version, e.g. 1.0"
+    },
+    "producer": {
+      "type": "string",
+      "description": "Source system that emitted the event (e.g. rider-app, driver-app)."
+    },
+    "city_id": {
+      "type": "integer",
+      "description": "City partition key, joins to cities dimension."
+    }
+  }
+}

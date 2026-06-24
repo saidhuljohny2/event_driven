@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Real-Time Ride Tracking & Analytics Platform — Demo</title>
+<style>
+  :root{
+    --bg0:#0b1020; --bg1:#121a33; --bg2:#1b2547;
+    --ink:#eaf0ff; --muted:#9fb0d6; --line:rgba(255,255,255,.12);
+    --brand:#4f8cff; --brand2:#7c5cff; --accent:#22d3ee;
+    --green:#34d399; --amber:#fbbf24; --red:#fb7185; --pink:#f472b6;
+    --raw:#64748b; --bronze:#b45309; --silver:#64748b; --gold:#d4af37;
+    --card:rgba(255,255,255,.05); --card2:rgba(255,255,255,.08);
+    --shadow:0 18px 50px rgba(0,0,0,.45);
+    --radius:18px;
+    --font:'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
+    --mono:'SF Mono','Fira Code',Consolas,'Courier New',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--font); color:var(--ink); overflow:hidden;
+    background:
+      radial-gradient(1200px 800px at 80% -10%, rgba(124,92,255,.25), transparent 60%),
+      radial-gradient(1000px 700px at -10% 110%, rgba(34,211,238,.18), transparent 55%),
+      linear-gradient(160deg,var(--bg0),var(--bg1) 55%,var(--bg2));
+  }
+
+  /* ---------- Deck ---------- */
+  .deck{position:relative;height:100vh;width:100vw}
+  .slide{
+    position:absolute;inset:0;display:none;
+    padding:5.2vh 6vw 8vh; flex-direction:column;
+    animation:fade .5s ease both;
+  }
+  .slide.active{display:flex}
+  @keyframes fade{from{opacity:0;transform:translateY(14px) scale(.995)}to{opacity:1;transform:none}}
+  @keyframes pop{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;align-self:flex-start;
+    font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);
+    background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.3);
+    padding:6px 14px;border-radius:999px;margin-bottom:18px;font-weight:600;
+  }
+  h1{font-size:clamp(2rem,4.6vw,4rem);line-height:1.04;letter-spacing:-.02em;font-weight:800}
+  h2{font-size:clamp(1.5rem,3vw,2.6rem);line-height:1.1;letter-spacing:-.02em;font-weight:800;margin-bottom:6px}
+  .sub{color:var(--muted);font-size:clamp(1rem,1.5vw,1.35rem);margin-top:14px;max-width:60ch;line-height:1.5}
+  .slide-body{flex:1;display:flex;flex-direction:column;justify-content:center}
+  .grad{background:linear-gradient(120deg,var(--brand),var(--brand2) 50%,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  /* ---------- Title ---------- */
+  .title-wrap{display:flex;flex-direction:column;justify-content:center;height:100%}
+  .title-meta{display:flex;gap:26px;flex-wrap:wrap;margin-top:34px;color:var(--muted);font-size:1rem}
+  .title-meta b{color:var(--ink)}
+  .chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:30px}
+  .chip{background:var(--card);border:1px solid var(--line);padding:9px 15px;border-radius:999px;font-size:.92rem;font-weight:600}
+
+  /* ---------- Generic grids ---------- */
+  .grid{display:grid;gap:18px;margin-top:8px}
+  .g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)} .g5{grid-template-columns:repeat(5,1fr)}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px 22px;box-shadow:var(--shadow);animation:pop .5s ease both;
+  }
+  .card h3{font-size:1.12rem;margin-bottom:7px;display:flex;align-items:center;gap:10px}
+  .card p{color:var(--muted);font-size:.95rem;line-height:1.5}
+  .ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:1.15rem;
+    background:linear-gradient(135deg,var(--brand),var(--brand2));flex:none}
+  .num{font-weight:800;font-size:1.5rem;color:var(--accent)}
+
+  ul.points{list-style:none;margin-top:10px}
+  ul.points li{position:relative;padding:11px 0 11px 34px;font-size:1.12rem;border-bottom:1px dashed var(--line);color:#dbe4fb}
+  ul.points li:before{content:"";position:absolute;left:6px;top:18px;width:12px;height:12px;border-radius:50%;
+    background:linear-gradient(135deg,var(--brand),var(--accent));box-shadow:0 0 0 4px rgba(79,140,255,.15)}
+  ul.points li b{color:#fff}
+
+  .agenda{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 40px;margin-top:6px}
+  .agenda .item{display:flex;align-items:center;gap:16px;padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+  .agenda .k{font-weight:800;color:var(--accent);font-size:1.25rem;min-width:34px}
+
+  /* ---------- Pipeline / flow ---------- */
+  .flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;margin-top:14px}
+  .node{flex:1;min-width:130px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 14px;text-align:center;position:relative}
+  .node .t{font-weight:700;font-size:1rem}
+  .node .d{color:var(--muted);font-size:.82rem;margin-top:6px;line-height:1.35}
+  .arrow{display:grid;place-items:center;color:var(--accent);font-size:1.6rem;padding:0 6px;flex:none}
+
+  /* ---------- Medallion ---------- */
+  .medallion{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:14px}
+  .layer{border-radius:16px;padding:22px;border:1px solid var(--line);position:relative;overflow:hidden}
+  .layer h3{font-size:1.3rem;letter-spacing:.04em}
+  .layer p{color:var(--muted);margin-top:8px;font-size:.92rem;line-height:1.45}
+  .layer .badge{position:absolute;top:14px;right:14px;font-size:1.6rem;opacity:.5}
+  .L-raw{background:linear-gradient(160deg,rgba(100,116,139,.28),transparent)}
+  .L-bronze{background:linear-gradient(160deg,rgba(180,83,9,.32),transparent)}
+  .L-silver{background:linear-gradient(160deg,rgba(148,163,184,.3),transparent)}
+  .L-gold{background:linear-gradient(160deg,rgba(212,175,55,.32),transparent)}
+
+  /* ---------- Lifecycle ---------- */
+  .lifecycle{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+  .ev{padding:12px 16px;border-radius:12px;font-weight:700;border:1px solid var(--line);background:var(--card);font-size:.95rem}
+  .ev.gps{background:linear-gradient(135deg,rgba(34,211,238,.25),transparent);border-color:rgba(34,211,238,.4)}
+  .ev.pay{background:linear-gradient(135deg,rgba(52,211,153,.25),transparent);border-color:rgba(52,211,153,.4)}
+  .sep{color:var(--accent);font-size:1.3rem}
+
+  /* ---------- Architecture diagram ---------- */
+  .arch{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:10px;align-items:stretch}
+  .col{display:flex;flex-direction:column;gap:12px}
+  .col h4{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);text-align:center;margin-bottom:2px}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px;text-align:center;font-weight:600;font-size:.9rem;line-height:1.25}
+  .box small{display:block;color:var(--muted);font-weight:500;font-size:.74rem;margin-top:4px}
+  .box.b{border-color:rgba(79,140,255,.5);background:linear-gradient(135deg,rgba(79,140,255,.18),transparent)}
+  .box.c{border-color:rgba(124,92,255,.5);background:linear-gradient(135deg,rgba(124,92,255,.18),transparent)}
+  .box.a{border-color:rgba(34,211,238,.5);background:linear-gradient(135deg,rgba(34,211,238,.16),transparent)}
+  .box.g{border-color:rgba(212,175,55,.5);background:linear-gradient(135deg,rgba(212,175,55,.16),transparent)}
+
+  /* ---------- code ---------- */
+  .code{background:#0a0f22;border:1px solid var(--line);border-radius:14px;padding:18px 20px;font-family:var(--mono);
+    font-size:.92rem;line-height:1.7;color:#cfe0ff;overflow:auto;box-shadow:var(--shadow)}
+  .code .c{color:#6b7a9e} .code .k{color:#7c5cff} .code .s{color:#34d399} .code .f{color:#22d3ee}
+
+  .stat{display:flex;gap:26px;flex-wrap:wrap;margin-top:18px}
+  .stat .s{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 24px;min-width:150px}
+  .stat .v{font-size:2.2rem;font-weight:800;color:var(--accent)}
+  .stat .l{color:var(--muted);font-size:.9rem;margin-top:2px}
+
+  /* ---------- Footer / chrome ---------- */
+  .chrome{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;
+    padding:12px 26px;font-size:.82rem;color:var(--muted);z-index:20}
+  .brandmark{display:flex;align-items:center;gap:10px;font-weight:700;color:#cdd9f7}
+  .brandmark .dot{width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--accent));box-shadow:0 0 14px var(--accent)}
+  .progress{position:fixed;top:0;left:0;height:4px;background:linear-gradient(90deg,var(--brand),var(--brand2),var(--accent));z-index:30;transition:width .35s ease;border-radius:0 4px 4px 0}
+  .nav{display:flex;gap:8px;align-items:center}
+  .nav button{background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:10px;
+    width:38px;height:34px;cursor:pointer;font-size:1rem;transition:.15s}
+  .nav button:hover{background:var(--brand);border-color:var(--brand)}
+  .counter{min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
+  .hint{position:fixed;top:16px;right:20px;font-size:.74rem;color:var(--muted);background:var(--card);border:1px solid var(--line);
+    padding:6px 12px;border-radius:999px;z-index:20}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}
+  .tag{display:inline-block;font-size:.74rem;font-weight:700;padding:3px 10px;border-radius:999px;margin-left:8px}
+  .tag.s{background:rgba(52,211,153,.18);color:var(--green);border:1px solid rgba(52,211,153,.4)}
+  .tag.b{background:rgba(79,140,255,.18);color:var(--brand);border:1px solid rgba(79,140,255,.4)}
+  @media (max-width:760px){.agenda,.two{grid-template-columns:1fr}.arch{grid-template-columns:1fr}.medallion{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="hint">◀ ▶ / Space to navigate · F fullscreen</div>
+
+<div class="deck" id="deck">
+
+  <!-- 1. TITLE -->
+  <section class="slide active">
+    <div class="title-wrap">
+      <span class="eyebrow">● Google Cloud · Data Engineering Demo</span>
+      <h1>Real-Time <span class="grad">Ride Tracking</span><br/>& Analytics Platform</h1>
+      <p class="sub">An end-to-end, event-driven data platform — Uber/Ola style — built on Google Cloud
+      with a Medallion architecture (RAW → BRONZE → SILVER → GOLD).</p>
+      <div class="chips">
+        <span class="chip">⚡ Event-Driven</span>
+        <span class="chip">🌊 Streaming + Batch</span>
+        <span class="chip">🏗️ Medallion</span>
+        <span class="chip">☁️ 12 GCP Services</span>
+        <span class="chip">🧱 Infra as Code</span>
+      </div>
+      <div class="title-meta">
+        <div>Presenter: <b>Senior GCP Data Architect</b></div>
+        <div>Audience: <b>Students</b></div>
+        <div>Format: <b>Concept → Architecture → Live Demo</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. AGENDA -->
+  <section class="slide">
+    <span class="eyebrow">Agenda</span>
+    <h2>What we'll cover today</h2>
+    <div class="slide-body">
+      <div class="agenda">
+        <div class="item"><span class="k">01</span><div>The problem & why <b>event-driven</b></div></div>
+        <div class="item"><span class="k">02</span><div>The 7 <b>ride lifecycle events</b></div></div>
+        <div class="item"><span class="k">03</span><div><b>GCP services</b> & how they fit</div></div>
+        <div class="item"><span class="k">04</span><div>End-to-end <b>architecture</b></div></div>
+        <div class="item"><span class="k">05</span><div><b>Medallion</b>: RAW → BRONZE → SILVER → GOLD</div></div>
+        <div class="item"><span class="k">06</span><div>Streaming pipeline (<b>Dataflow</b>)</div></div>
+        <div class="item"><span class="k">07</span><div>Batch transforms (<b>Dataproc / PySpark</b>)</div></div>
+        <div class="item"><span class="k">08</span><div>Alerts, orchestration, CI/CD, monitoring</div></div>
+        <div class="item"><span class="k">09</span><div>📺 <b>Live demo</b> flow</div></div>
+        <div class="item"><span class="k">10</span><div>Key takeaways for <b>your projects</b></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. PROBLEM -->
+  <section class="slide">
+    <span class="eyebrow">The Problem</span>
+    <h2>A ride app generates <span class="grad">millions of events</span> every minute</h2>
+    <div class="slide-body">
+      <div class="two">
+        <ul class="points">
+          <li>📍 <b>GPS pings</b> stream continuously from every active trip</li>
+          <li>⏱️ Ops needs <b>real-time</b> answers: where are drivers? any stuck rides?</li>
+          <li>💰 Finance needs <b>accurate</b> daily revenue & reconciliation</li>
+          <li>📈 Data science needs <b>clean history</b> for demand forecasting</li>
+          <li>🔁 Events arrive <b>out of order</b>, duplicated, sometimes malformed</li>
+        </ul>
+        <div class="card">
+          <h3>🎯 The goal</h3>
+          <p>One platform that handles <b>both</b> low-latency streaming <b>and</b> heavy batch analytics —
+          reliably, cheaply, and with data quality you can trust.</p>
+          <div class="stat">
+            <div class="s"><div class="v">7</div><div class="l">event types</div></div>
+            <div class="s"><div class="v">&lt;2 min</div><div class="l">event → dashboard</div></div>
+            <div class="s"><div class="v">4</div><div class="l">data layers</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. EVENT-DRIVEN -->
+  <section class="slide">
+    <span class="eyebrow">Core Concept</span>
+    <h2>What is <span class="grad">event-driven</span> architecture?</h2>
+    <div class="slide-body">
+      <div class="two">
+        <div class="card">
+          <h3>📨 Traditional (request/response)</h3>
+          <p>Services call each other directly and wait. Tight coupling — if one is slow or down,
+          everything stalls. Hard to scale and replay.</p>
+        </div>
+        <div class="card" style="border-color:rgba(52,211,153,.4)">
+          <h3>⚡ Event-driven (this platform)</h3>
+          <p>Producers publish <b>events</b> ("a ride started!") to a <b>message bus</b> (Pub/Sub).
+          Consumers react independently. <b>Loose coupling</b>, easy scaling, full <b>replay</b>.</p>
+        </div>
+      </div>
+      <div class="flow" style="margin-top:24px">
+        <div class="node"><div class="t">📱 Apps</div><div class="d">emit events</div></div>
+        <div class="arrow">→</div>
+        <div class="node b" style="border-color:rgba(79,140,255,.5)"><div class="t">📮 Pub/Sub</div><div class="d">the event backbone</div></div>
+        <div class="arrow">→</div>
+        <div class="node"><div class="t">⚙️ Consumers</div><div class="d">Dataflow · Functions</div></div>
+        <div class="arrow">→</div>
+        <div class="node"><div class="t">📊 Insights</div><div class="d">BigQuery · Looker</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. LIFECYCLE -->
+  <section class="slide">
+    <span class="eyebrow">Domain Model</span>
+    <h2>The 7 events of a <span class="grad">ride lifecycle</span></h2>
+    <div class="slide-body">
+      <div class="lifecycle">
+        <span class="ev">🙋 RIDE_REQUESTED</span><span class="sep">→</span>
+        <span class="ev">🚗 DRIVER_ASSIGNED</span><span class="sep">→</span>
+        <span class="ev">📍 DRIVER_ARRIVED</span><span class="sep">→</span>
+        <span class="ev">▶️ RIDE_STARTED</span><span class="sep">→</span>
+        <span class="ev gps">🛰️ GPS_UPDATE ×N</span><span class="sep">→</span>
+        <span class="ev">🏁 RIDE_COMPLETED</span><span class="sep">→</span>
+        <span class="ev pay">💳 PAYMENT_COMPLETED</span>
+      </div>
+      <div class="grid g3" style="margin-top:28px">
+        <div class="card"><h3>🔑 Every event has</h3><p>a unique <b>event_id</b> (dedup key), a <b>timestamp</b>, <b>schema_version</b>, and <b>city_id</b> — all validated against a JSON Schema.</p></div>
+        <div class="card"><h3>🛰️ GPS is special</h3><p>High-volume pings (many per ride) get their <b>own table & pipeline path</b> so they don't overwhelm the rest.</p></div>
+        <div class="card"><h3>💳 Payment closes the loop</h3><p>If it's <b>missing</b> after completion, an alert fires automatically.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. GCP SERVICES -->
+  <section class="slide">
+    <span class="eyebrow">The Toolbox</span>
+    <h2>12 Google Cloud services, each with one job</h2>
+    <div class="slide-body">
+      <div class="grid g4">
+        <div class="card"><h3><span class="ico">🗄️</span>Cloud SQL</h3><p>Source dimensions: drivers, vehicles, riders, cities</p></div>
+        <div class="card"><h3><span class="ico">🪣</span>Cloud Storage</h3><p>RAW landing zone & data lake (replayable)</p></div>
+        <div class="card"><h3><span class="ico">📮</span>Pub/Sub</h3><p>Event ingestion backbone + DLQ</p></div>
+        <div class="card"><h3><span class="ico">🌊</span>Dataflow</h3><p>Streaming: validate, dedup, route → Bronze</p></div>
+        <div class="card"><h3><span class="ico">🔷</span>BigQuery</h3><p>Warehouse for Bronze / Silver / Gold</p></div>
+        <div class="card"><h3><span class="ico">✨</span>Dataproc</h3><p>Serverless PySpark batch transforms</p></div>
+        <div class="card"><h3><span class="ico">⚡</span>Cloud Functions</h3><p>Real-time operational alerts</p></div>
+        <div class="card"><h3><span class="ico">🗓️</span>Composer</h3><p>Airflow orchestration of batch jobs</p></div>
+        <div class="card"><h3><span class="ico">🔐</span>Secret Manager</h3><p>DB creds & connection strings</p></div>
+        <div class="card"><h3><span class="ico">📈</span>Monitoring</h3><p>Dashboards, SLOs, alert policies</p></div>
+        <div class="card"><h3><span class="ico">📜</span>Logging</h3><p>Centralized structured logs</p></div>
+        <div class="card"><h3><span class="ico">🤖</span>Vertex AI</h3><p>Demand forecasting (optional)</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. ARCHITECTURE -->
+  <section class="slide">
+    <span class="eyebrow">Big Picture</span>
+    <h2>End-to-end architecture</h2>
+    <div class="slide-body">
+      <div class="arch">
+        <div class="col">
+          <h4>Sources</h4>
+          <div class="box">📱 Rider / Driver Apps</div>
+          <div class="box">🗄️ Cloud SQL<small>dimensions</small></div>
+        </div>
+        <div class="col">
+          <h4>Ingest</h4>
+          <div class="box b">📮 Pub/Sub<small>ride-events-topic</small></div>
+          <div class="box b">☠️ DLQ<small>bad messages</small></div>
+        </div>
+        <div class="col">
+          <h4>Process</h4>
+          <div class="box c">🌊 Dataflow<small>validate · dedup · route</small></div>
+          <div class="box a">✨ Dataproc<small>PySpark batch</small></div>
+        </div>
+        <div class="col">
+          <h4>Store (Medallion)</h4>
+          <div class="box">🪣 GCS RAW</div>
+          <div class="box">🥉 Bronze</div>
+          <div class="box">🥈 Silver</div>
+          <div class="box g">🥇 Gold</div>
+        </div>
+        <div class="col">
+          <h4>Serve</h4>
+          <div class="box g">📊 Looker</div>
+          <div class="box a">⚡ Alerts</div>
+          <div class="box">🤖 Vertex AI</div>
+          <div class="box">📈 Monitoring</div>
+        </div>
+      </div>
+      <p class="sub" style="margin-top:18px">Streaming path (apps → Pub/Sub → Dataflow → Bronze) runs 24/7;
+      batch path (Composer → Dataproc → Silver/Gold) runs on schedule. Both land in BigQuery.</p>
+    </div>
+  </section>
+
+  <!-- 8. MEDALLION -->
+  <section class="slide">
+    <span class="eyebrow">Data Architecture</span>
+    <h2>Medallion: a <span class="grad">quality gradient</span></h2>
+    <div class="slide-body">
+      <div class="medallion">
+        <div class="layer L-raw"><span class="badge">🪣</span><h3>RAW</h3><p>Immutable JSON in GCS. Exactly as received. Replayable source of truth.</p></div>
+        <div class="layer L-bronze"><span class="badge">🥉</span><h3>BRONZE</h3><p>Typed & lightly validated. Append-only. Partitioned by date.</p></div>
+        <div class="layer L-silver"><span class="badge">🥈</span><h3>SILVER</h3><p>Cleaned, deduplicated, business rules + audit columns + DQ flags.</p></div>
+        <div class="layer L-gold"><span class="badge">🥇</span><h3>GOLD</h3><p>Curated business marts for BI & ML. Ready to consume.</p></div>
+      </div>
+      <div class="grid g3" style="margin-top:22px">
+        <div class="card"><h3>Why layer it?</h3><p>Each step adds trust. You can always rebuild a layer from the one before it.</p></div>
+        <div class="card"><h3>Idempotency</h3><p>Dedup on <b>event_id</b>; partition overwrites make re-runs safe.</p></div>
+        <div class="card"><h3>Cost control</h3><p>Partitioning + clustering means queries scan less data = cheaper.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. PHASES -->
+  <section class="slide">
+    <span class="eyebrow">How it's built</span>
+    <h2>10 phases, fully modular</h2>
+    <div class="slide-body">
+      <div class="grid g5">
+        <div class="card"><div class="num">1</div><h3>Architecture</h3><p>Design & diagrams</p></div>
+        <div class="card"><div class="num">2</div><h3>Infrastructure</h3><p>Terraform modules</p></div>
+        <div class="card"><div class="num">3</div><h3>Streaming</h3><p>Dataflow + Pub/Sub</p></div>
+        <div class="card"><div class="num">4</div><h3>Bronze</h3><p>BigQuery DDL</p></div>
+        <div class="card"><div class="num">5</div><h3>Silver</h3><p>PySpark cleaning</p></div>
+        <div class="card"><div class="num">6</div><h3>Gold</h3><p>Business marts</p></div>
+        <div class="card"><div class="num">7</div><h3>Alerts</h3><p>Cloud Functions</p></div>
+        <div class="card"><div class="num">8</div><h3>Composer</h3><p>Airflow DAG</p></div>
+        <div class="card"><div class="num">9</div><h3>CI/CD</h3><p>Cloud Build</p></div>
+        <div class="card"><div class="num">10</div><h3>Monitoring</h3><p>Dashboards + BI</p></div>
+      </div>
+      <p class="sub" style="margin-top:20px">Each phase has: <b>design · folder structure · code · deploy commands · tests</b>.</p>
+    </div>
+  </section>
+
+  <!-- 10. STREAMING PIPELINE -->
+  <section class="slide">
+    <span class="eyebrow">Phase 3 <span class="tag b">Streaming</span></span>
+    <h2>The Dataflow pipeline (Apache Beam)</h2>
+    <div class="slide-body">
+      <div class="flow">
+        <div class="node"><div class="t">📮 Read</div><div class="d">Pub/Sub sub</div></div><div class="arrow">→</div>
+        <div class="node"><div class="t">🔍 Validate</div><div class="d">JSON Schema</div></div><div class="arrow">→</div>
+        <div class="node"><div class="t">🧹 Dedup</div><div class="d">by event_id</div></div><div class="arrow">→</div>
+        <div class="node"><div class="t">🪣 RAW</div><div class="d">copy to GCS</div></div><div class="arrow">→</div>
+        <div class="node"><div class="t">🔀 Route</div><div class="d">by event type</div></div><div class="arrow">→</div>
+        <div class="node b" style="border-color:rgba(79,140,255,.5)"><div class="t">🥉 Bronze</div><div class="d">BigQuery</div></div>
+      </div>
+      <div class="two" style="margin-top:26px">
+        <ul class="points">
+          <li>Bad JSON & schema violations → <b>Dead Letter Queue</b></li>
+          <li>Stateful <b>dedup</b> with a 1-hour TTL window</li>
+          <li>Timestamps normalized to <b>UTC</b></li>
+          <li>Routed into 3 Bronze tables: events, GPS, payments</li>
+        </ul>
+        <div class="code"><span class="c"># transforms.py — one validated step</span><br/>
+<span class="k">class</span> <span class="f">ValidateEvent</span>(beam.DoFn):<br/>
+&nbsp;&nbsp;<span class="k">def</span> <span class="f">process</span>(self, event):<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;errors = validator.iter_errors(event)<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">if</span> errors:<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">yield</span> TaggedOutput(<span class="s">"invalid"</span>, dlq)<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">else</span>:<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">yield</span> event  <span class="c"># → Bronze</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. SILVER + GOLD -->
+  <section class="slide">
+    <span class="eyebrow">Phases 5–6 <span class="tag s">Batch</span></span>
+    <h2>PySpark on Dataproc: Silver & Gold</h2>
+    <div class="slide-body">
+      <div class="two">
+        <div class="card">
+          <h3>🥈 Silver — make it trustworthy</h3>
+          <ul class="points" style="margin-top:4px">
+            <li><b>silver_rides</b> — 1 row per ride (pivots the lifecycle)</li>
+            <li><b>silver_gps_tracking</b> — cleaned pings + distance/speed</li>
+            <li><b>silver_driver_activity</b> — per-driver per-day rollup</li>
+          </ul>
+          <p style="margin-top:8px">+ dedup · business rules · DQ checks · audit columns</p>
+        </div>
+        <div class="card" style="border-color:rgba(212,175,55,.4)">
+          <h3>🥇 Gold — make it useful</h3>
+          <ul class="points" style="margin-top:4px">
+            <li><b>gold_daily_revenue</b> · <b>gold_city_metrics</b></li>
+            <li><b>gold_driver_performance</b> · <b>gold_hourly_demand</b></li>
+            <li><b>gold_active_rides</b> (near real-time)</li>
+          </ul>
+          <p style="margin-top:8px">Provided in <b>both</b> SQL and PySpark.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. ALERTS -->
+  <section class="slide">
+    <span class="eyebrow">Phase 7 <span class="tag b">Real-time</span></span>
+    <h2>Operational alerts (Cloud Functions)</h2>
+    <div class="slide-body">
+      <div class="grid g4">
+        <div class="card"><h3>🛑 Stationary driver</h3><p>Speed ≈ 0 for &gt; 5 minutes during a ride</p></div>
+        <div class="card"><h3>⏱️ Long ride</h3><p>Duration exceeds the safe threshold</p></div>
+        <div class="card"><h3>💸 Missing payment</h3><p>Ride completed but no payment after grace period</p></div>
+        <div class="card"><h3>🔥 Surge demand</h3><p>Requests per city spike within a rolling window</p></div>
+      </div>
+      <p class="sub" style="margin-top:22px">State (stationary timers, pending payments, surge windows) is kept in <b>Firestore</b>;
+      alerts publish to a topic + structured logs for Monitoring.</p>
+    </div>
+  </section>
+
+  <!-- 13. ORCHESTRATION + OPS -->
+  <section class="slide">
+    <span class="eyebrow">Phases 8–10 <span class="tag s">Ops</span></span>
+    <h2>Orchestration, CI/CD & Monitoring</h2>
+    <div class="slide-body">
+      <div class="grid g3">
+        <div class="card"><h3>🗓️ Composer (Airflow)</h3><p>Daily DAG: <b>Silver → Gold → Data Quality → Dashboard refresh</b>, with retries, SLA & failure alerts.</p></div>
+        <div class="card"><h3>🔁 CI/CD (Cloud Build)</h3><p>PR validation (tests + <code>terraform validate</code>) and deploy on merge: Dataflow, Functions, DAGs.</p></div>
+        <div class="card"><h3>📈 Monitoring + Looker</h3><p>Alert policies (backlog, lag, failures) + 3 dashboards: <b>Executive · Operations · Driver</b>.</p></div>
+      </div>
+      <div class="flow" style="margin-top:24px">
+        <div class="node a"><div class="t">Silver</div></div><div class="arrow">→</div>
+        <div class="node a"><div class="t">Gold</div></div><div class="arrow">→</div>
+        <div class="node"><div class="t">✅ DQ checks</div></div><div class="arrow">→</div>
+        <div class="node g" style="border-color:rgba(212,175,55,.5)"><div class="t">🔄 Dashboard refresh</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14. DEMO -->
+  <section class="slide">
+    <span class="eyebrow">📺 Live Demo</span>
+    <h2>Let's watch data flow <span class="grad">end to end</span></h2>
+    <div class="slide-body">
+      <div class="agenda">
+        <div class="item"><span class="k">1</span><div>Run the <b>event simulator</b> → emit 100 rides</div></div>
+        <div class="item"><span class="k">2</span><div>See <b>RAW JSON</b> land in Cloud Storage</div></div>
+        <div class="item"><span class="k">3</span><div>Query <b>Bronze</b> in BigQuery (rows in seconds)</div></div>
+        <div class="item"><span class="k">4</span><div>Trigger the <b>Composer DAG</b> → Silver & Gold</div></div>
+        <div class="item"><span class="k">5</span><div>Open the <b>Looker</b> Executive dashboard</div></div>
+        <div class="item"><span class="k">6</span><div>Force a stuck driver → watch the <b>alert fire</b></div></div>
+      </div>
+      <div class="code" style="margin-top:18px">
+<span class="c"># 1 — emit a realistic ride lifecycle</span><br/>
+python data_generator/generate_events.py --project <span class="s">$PROJECT_ID</span> --rides <span class="f">100</span> --rate <span class="f">25</span><br/>
+<span class="c"># 3 — verify Bronze (partition filter required!)</span><br/>
+bq query <span class="s">"SELECT event_type, COUNT(*) FROM ride_bronze.bronze_ride_events</span><br/>
+&nbsp;&nbsp;<span class="s">WHERE event_date = CURRENT_DATE() GROUP BY 1"</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15. TAKEAWAYS -->
+  <section class="slide">
+    <span class="eyebrow">For Your Projects</span>
+    <h2>Key takeaways</h2>
+    <div class="slide-body">
+      <div class="grid g2">
+        <div class="card"><h3>🧩 Decouple with events</h3><p>A message bus lets components scale & fail independently. Replay is a superpower.</p></div>
+        <div class="card"><h3>🏅 Layer your data</h3><p>RAW → BRONZE → SILVER → GOLD makes quality explicit and pipelines rebuildable.</p></div>
+        <div class="card"><h3>🔁 Make it idempotent</h3><p>Unique ids + partition overwrites mean re-runs never corrupt data.</p></div>
+        <div class="card"><h3>🏗️ Automate everything</h3><p>Terraform + CI/CD + tests = repeatable, reviewable, production-ready.</p></div>
+        <div class="card"><h3>🔍 Plan for bad data</h3><p>Validate early, dead-letter the rest. Never let one bad record stop the stream.</p></div>
+        <div class="card"><h3>📟 Observe it</h3><p>Metrics, logs, alerts & SLOs turn a pipeline into a reliable service.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 16. CLOSE -->
+  <section class="slide">
+    <div class="title-wrap">
+      <span class="eyebrow">Thank you</span>
+      <h1>Questions? <span class="grad">Let's build.</span></h1>
+      <p class="sub">Every file is in the repo — Terraform, Beam, PySpark, DAGs, Cloud Functions,
+      monitoring, Looker, plus a full step-by-step runbook.</p>
+      <div class="stat">
+        <div class="s"><div class="v">10</div><div class="l">phases</div></div>
+        <div class="s"><div class="v">12</div><div class="l">GCP services</div></div>
+        <div class="s"><div class="v">4</div><div class="l">data layers</div></div>
+        <div class="s"><div class="v">7</div><div class="l">event types</div></div>
+      </div>
+      <div class="chips" style="margin-top:30px">
+        <span class="chip">📂 README.md</span>
+        <span class="chip">📘 docs/architecture.md</span>
+        <span class="chip">🧭 docs/runbook.md</span>
+        <span class="chip">🚀 docs/deployment.md</span>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="chrome">
+  <div class="brandmark"><span class="dot"></span> Real-Time Ride Analytics · GCP</div>
+  <div class="nav">
+    <button id="prev" aria-label="Previous">◀</button>
+    <span class="counter" id="counter">1 / 16</span>
+    <button id="next" aria-label="Next">▶</button>
+  </div>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let i = 0;
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  function show(n){
+    i = Math.max(0, Math.min(slides.length-1, n));
+    slides.forEach((s,k)=>s.classList.toggle('active', k===i));
+    counter.textContent = (i+1)+' / '+slides.length;
+    progress.style.width = ((i+1)/slides.length*100)+'%';
+    location.hash = i+1;
+  }
+  function next(){ show(i+1); }
+  function prev(){ show(i-1); }
+  document.getElementById('next').onclick = next;
+  document.getElementById('prev').onclick = prev;
+  document.addEventListener('keydown', e=>{
+    if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){e.preventDefault();next();}
+    else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();prev();}
+    else if(e.key==='Home'){show(0);} else if(e.key==='End'){show(slides.length-1);}
+    else if(e.key.toLowerCase()==='f'){ if(!document.fullscreenElement)document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+  });
+  // swipe support
+  let sx=null;
+  document.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
+  document.addEventListener('touchend',e=>{ if(sx===null)return; const dx=e.changedTouches[0].clientX-sx; if(Math.abs(dx)>50){dx<0?next():prev();} sx=null;},{passive:true});
+  // click right/left thirds to navigate
+  document.getElementById('deck').addEventListener('click',e=>{
+    if(e.target.closest('button')||e.target.closest('a'))return;
+    const x=e.clientX/window.innerWidth;
+    if(x>0.7)next(); else if(x<0.3)prev();
+  });
+  const start = parseInt(location.hash.replace('#',''))||1;
+  show(start-1);
+</script>
+</body>
+</html>

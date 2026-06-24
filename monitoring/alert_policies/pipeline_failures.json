@@ -1,0 +1,21 @@
+{
+  "displayName": "Ride Platform - Pipeline Errors (log-based)",
+  "documentation": {
+    "content": "Error-level logs detected from Dataflow workers, Dataproc batches, or Composer tasks. Check Cloud Logging for the failing component.",
+    "mimeType": "text/markdown"
+  },
+  "combiner": "OR",
+  "conditions": [
+    {
+      "displayName": "Error logs from data pipeline components",
+      "conditionMatchedLog": {
+        "filter": "severity >= ERROR AND (resource.type = \"dataflow_step\" OR resource.type = \"cloud_dataproc_batch\" OR resource.type = \"cloud_composer_environment\")"
+      }
+    }
+  ],
+  "alertStrategy": {
+    "notificationRateLimit": { "period": "300s" },
+    "autoClose": "3600s"
+  },
+  "severity": "ERROR"
+}

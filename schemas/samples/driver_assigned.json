@@ -1,0 +1,16 @@
+{
+  "event_id": "22222222-2222-4222-8222-222222222222",
+  "event_type": "DRIVER_ASSIGNED",
+  "event_timestamp": "2026-06-24T09:00:45.000Z",
+  "schema_version": "1.0",
+  "producer": "dispatch-service",
+  "ride_id": "RIDE-20260624-0001",
+  "driver_id": 5001,
+  "vehicle_id": 9001,
+  "city_id": 1,
+  "eta_seconds": 240,
+  "driver_location": {
+    "latitude": 12.975000,
+    "longitude": 77.600000
+  }
+}

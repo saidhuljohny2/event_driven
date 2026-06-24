@@ -1,0 +1,4 @@
+# Dataproc Serverless provides Spark + the BigQuery connector at runtime.
+# These are for LOCAL unit testing only.
+pyspark==3.5.1
+pytest==8.2.0

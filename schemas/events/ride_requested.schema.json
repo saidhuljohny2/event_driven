@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ride-platform/schemas/events/ride_requested.schema.json",
+  "title": "RideRequested",
+  "type": "object",
+  "required": ["event_id", "event_type", "event_timestamp", "schema_version", "producer", "ride_id", "rider_id", "city_id", "pickup", "dropoff", "requested_vehicle_type"],
+  "properties": {
+    "event_id":        { "type": "string", "pattern": "^[0-9a-fA-F-]{36}$" },
+    "event_type":      { "const": "RIDE_REQUESTED" },
+    "event_timestamp": { "type": "string", "format": "date-time" },
+    "schema_version":  { "type": "string", "pattern": "^\\d+\\.\\d+$" },
+    "producer":        { "type": "string" },
+    "ride_id":         { "type": "string" },
+    "rider_id":        { "type": "integer" },
+    "city_id":         { "type": "integer" },
+    "pickup": {
+      "type": "object",
+      "required": ["latitude", "longitude"],
+      "properties": {
+        "latitude":  { "type": "number", "minimum": -90,  "maximum": 90 },
+        "longitude": { "type": "number", "minimum": -180, "maximum": 180 },
+        "address":   { "type": "string" }
+      }
+    },
+    "dropoff": {
+      "type": "object",
+      "required": ["latitude", "longitude"],
+      "properties": {
+        "latitude":  { "type": "number", "minimum": -90,  "maximum": 90 },
+        "longitude": { "type": "number", "minimum": -180, "maximum": 180 },
+        "address":   { "type": "string" }
+      }
+    },
+    "requested_vehicle_type": {
+      "type": "string",
+      "enum": ["HATCHBACK", "SEDAN", "SUV", "AUTO", "BIKE", "LUXURY"]
+    },
+    "estimated_fare":     { "type": "number", "minimum": 0 },
+    "estimated_distance_km": { "type": "number", "minimum": 0 },
+    "payment_method":     { "type": "string", "enum": ["CASH", "CARD", "WALLET", "UPI"] }
+  },
+  "additionalProperties": false
+}

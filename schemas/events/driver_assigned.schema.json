@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ride-platform/schemas/events/driver_assigned.schema.json",
+  "title": "DriverAssigned",
+  "type": "object",
+  "required": ["event_id", "event_type", "event_timestamp", "schema_version", "producer", "ride_id", "driver_id", "vehicle_id", "city_id"],
+  "properties": {
+    "event_id":        { "type": "string", "pattern": "^[0-9a-fA-F-]{36}$" },
+    "event_type":      { "const": "DRIVER_ASSIGNED" },
+    "event_timestamp": { "type": "string", "format": "date-time" },
+    "schema_version":  { "type": "string", "pattern": "^\\d+\\.\\d+$" },
+    "producer":        { "type": "string" },
+    "ride_id":         { "type": "string" },
+    "driver_id":       { "type": "integer" },
+    "vehicle_id":      { "type": "integer" },
+    "city_id":         { "type": "integer" },
+    "eta_seconds":     { "type": "integer", "minimum": 0 },
+    "driver_location": {
+      "type": "object",
+      "required": ["latitude", "longitude"],
+      "properties": {
+        "latitude":  { "type": "number", "minimum": -90,  "maximum": 90 },
+        "longitude": { "type": "number", "minimum": -180, "maximum": 180 }
+      }
+    }
+  },
+  "additionalProperties": false
+}

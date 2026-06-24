@@ -1,0 +1,15 @@
+{
+  "event_id": "33333333-3333-4333-8333-333333333333",
+  "event_type": "DRIVER_ARRIVED",
+  "event_timestamp": "2026-06-24T09:04:30.000Z",
+  "schema_version": "1.0",
+  "producer": "driver-app",
+  "ride_id": "RIDE-20260624-0001",
+  "driver_id": 5001,
+  "city_id": 1,
+  "wait_time_seconds": 90,
+  "location": {
+    "latitude": 12.971650,
+    "longitude": 77.594600
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "event_id": "44444444-4444-4444-8444-444444444444",
+  "event_type": "RIDE_STARTED",
+  "event_timestamp": "2026-06-24T09:06:00.000Z",
+  "schema_version": "1.0",
+  "producer": "driver-app",
+  "ride_id": "RIDE-20260624-0001",
+  "driver_id": 5001,
+  "rider_id": 1001,
+  "city_id": 1,
+  "start_location": {
+    "latitude": 12.971599,
+    "longitude": 77.594566
+  },
+  "odometer_start_km": 45213.4
+}

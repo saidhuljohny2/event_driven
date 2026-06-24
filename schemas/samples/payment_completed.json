@@ -1,0 +1,18 @@
+{
+  "event_id": "77777777-7777-4777-8777-777777777777",
+  "event_type": "PAYMENT_COMPLETED",
+  "event_timestamp": "2026-06-24T09:23:10.000Z",
+  "schema_version": "1.0",
+  "producer": "payment-service",
+  "ride_id": "RIDE-20260624-0001",
+  "payment_id": "PAY-20260624-0001",
+  "rider_id": 1001,
+  "driver_id": 5001,
+  "city_id": 1,
+  "amount": 242.00,
+  "tip_amount": 20.00,
+  "tax_amount": 12.10,
+  "currency": "INR",
+  "payment_method": "UPI",
+  "payment_status": "SUCCESS"
+}

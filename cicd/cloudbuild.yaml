@@ -1,0 +1,153 @@
+# =============================================================================
+# Cloud Build — CI/CD for the Ride Tracking & Analytics Platform.
+#
+# Stages: lint+test -> stage code to GCS -> deploy Dataflow, Cloud Functions,
+#         Composer DAGs, and apply BigQuery DDL.
+#
+# Trigger:
+#   gcloud builds submit --config=cicd/cloudbuild.yaml \
+#     --substitutions=_PROJECT_ID=$PROJECT_ID,_REGION=$REGION
+# =============================================================================
+substitutions:
+  _PROJECT_ID: ""
+  _REGION: "us-central1"
+  _CODE_BUCKET: ""        # defaults to ${_PROJECT_ID}-code if empty (set in trigger)
+  _COMPOSER_ENV: "ride-composer"
+  _DEPLOY_DATAFLOW: "true"
+  _DEPLOY_FUNCTIONS: "true"
+  _DEPLOY_DAGS: "true"
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  machineType: "E2_HIGHCPU_8"
+
+steps:
+  # ---------------------------------------------------------------------------
+  # 1. Unit tests — Dataflow transforms + schema validation
+  # ---------------------------------------------------------------------------
+  - id: "test-dataflow"
+    name: "python:3.11-slim"
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        set -e
+        pip install -q -r dataflow/requirements-dev.txt
+        cd dataflow && python -m pytest tests/ -q
+
+  # ---------------------------------------------------------------------------
+  # 2. Unit tests — Cloud Functions detectors
+  # ---------------------------------------------------------------------------
+  - id: "test-functions"
+    name: "python:3.11-slim"
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        set -e
+        pip install -q pytest
+        cd cloud_functions/ride_alerts && python -m pytest tests/ -q
+
+  # ---------------------------------------------------------------------------
+  # 3. Lint PySpark + validate Airflow DAG syntax
+  # ---------------------------------------------------------------------------
+  - id: "lint-pyspark-dags"
+    name: "python:3.11-slim"
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        set -e
+        pip install -q pyflakes
+        pyflakes dataproc/ || true
+        python - <<'PY'
+        import ast, glob
+        for f in glob.glob("composer/dags/*.py") + glob.glob("dataproc/**/*.py", recursive=True):
+            ast.parse(open(f).read())
+        print("syntax ok")
+        PY
+
+  # ---------------------------------------------------------------------------
+  # 4. Stage Dataproc code (jobs + zipped common) to GCS
+  # ---------------------------------------------------------------------------
+  - id: "stage-dataproc-code"
+    name: "gcr.io/google.com/cloudsdktool/cloud-sdk:slim"
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        set -e
+        BUCKET="${_CODE_BUCKET:-${_PROJECT_ID}-code}"
+        apt-get update -qq && apt-get install -y -qq zip
+        (cd dataproc && zip -r /workspace/dataproc_common.zip common >/dev/null)
+        gsutil cp /workspace/dataproc_common.zip gs://$BUCKET/dataproc/dataproc_common.zip
+        gsutil -m cp dataproc/silver/*.py gs://$BUCKET/dataproc/silver/
+        gsutil -m cp dataproc/gold/*.py   gs://$BUCKET/dataproc/gold/
+
+  # ---------------------------------------------------------------------------
+  # 5. Apply BigQuery DDL (idempotent)
+  # ---------------------------------------------------------------------------
+  - id: "apply-bigquery-ddl"
+    name: "gcr.io/google.com/cloudsdktool/cloud-sdk:slim"
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        set -e
+        for f in sql/bronze/*.sql sql/silver/*.sql sql/gold/*.sql; do
+          echo "Applying $f"
+          bq --project_id=${_PROJECT_ID} query --use_legacy_sql=false < "$f" || true
+        done
+
+  # ---------------------------------------------------------------------------
+  # 6. Deploy Cloud Functions
+  # ---------------------------------------------------------------------------
+  - id: "deploy-functions"
+    name: "gcr.io/google.com/cloudsdktool/cloud-sdk:slim"
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        set -e
+        if [ "${_DEPLOY_FUNCTIONS}" != "true" ]; then echo "skip functions"; exit 0; fi
+        gcloud functions deploy ride-alerts \
+          --gen2 --project=${_PROJECT_ID} --region=${_REGION} \
+          --runtime=python311 --source=cloud_functions/ride_alerts \
+          --entry-point=handle_event --trigger-topic=ride-events-topic \
+          --service-account=sa-functions@${_PROJECT_ID}.iam.gserviceaccount.com \
+          --set-env-vars=PROJECT_ID=${_PROJECT_ID},ALERT_TOPIC=ride-alerts-topic \
+          --quiet
+
+  # ---------------------------------------------------------------------------
+  # 7. Deploy Composer DAGs
+  # ---------------------------------------------------------------------------
+  - id: "deploy-dags"
+    name: "gcr.io/google.com/cloudsdktool/cloud-sdk:slim"
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        set -e
+        if [ "${_DEPLOY_DAGS}" != "true" ]; then echo "skip dags"; exit 0; fi
+        gcloud composer environments storage dags import \
+          --project=${_PROJECT_ID} --environment=${_COMPOSER_ENV} --location=${_REGION} \
+          --source=composer/dags/ride_analytics_batch_dag.py
+
+  # ---------------------------------------------------------------------------
+  # 8. Deploy / update the Dataflow streaming job (drain + relaunch)
+  # ---------------------------------------------------------------------------
+  - id: "deploy-dataflow"
+    name: "python:3.11-slim"
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        set -e
+        if [ "${_DEPLOY_DATAFLOW}" != "true" ]; then echo "skip dataflow"; exit 0; fi
+        apt-get update -qq && apt-get install -y -qq curl gnupg
+        pip install -q -r dataflow/requirements.txt
+        cd dataflow
+        PROJECT_ID=${_PROJECT_ID} REGION=${_REGION} bash deploy_dataflow.sh
+
+timeout: "2400s"
+images: []

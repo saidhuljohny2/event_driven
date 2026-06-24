@@ -1,0 +1,30 @@
+{
+  "displayName": "Ride Platform - Pub/Sub Backlog (oldest unacked message age)",
+  "documentation": {
+    "content": "The ride-events-sub subscription has a growing backlog. The oldest unacknowledged message is older than 5 minutes, indicating Dataflow is not keeping up or is unhealthy.",
+    "mimeType": "text/markdown"
+  },
+  "combiner": "OR",
+  "conditions": [
+    {
+      "displayName": "Oldest unacked message age > 300s",
+      "conditionThreshold": {
+        "filter": "resource.type = \"pubsub_subscription\" AND resource.label.\"subscription_id\" = \"ride-events-sub\" AND metric.type = \"pubsub.googleapis.com/subscription/oldest_unacked_message_age\"",
+        "comparison": "COMPARISON_GT",
+        "thresholdValue": 300,
+        "duration": "300s",
+        "aggregations": [
+          {
+            "alignmentPeriod": "60s",
+            "perSeriesAligner": "ALIGN_MAX"
+          }
+        ],
+        "trigger": { "count": 1 }
+      }
+    }
+  ],
+  "alertStrategy": {
+    "autoClose": "1800s"
+  },
+  "severity": "WARNING"
+}

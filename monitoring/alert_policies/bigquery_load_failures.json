@@ -1,0 +1,28 @@
+{
+  "displayName": "Ride Platform - BigQuery Insert/Load Errors",
+  "documentation": {
+    "content": "BigQuery streaming inserts or load jobs are failing (e.g. schema mismatch, quota). This typically surfaces as Dataflow BigQuery write errors or failed load jobs.",
+    "mimeType": "text/markdown"
+  },
+  "combiner": "OR",
+  "conditions": [
+    {
+      "displayName": "BigQuery failed load/query jobs > 0",
+      "conditionThreshold": {
+        "filter": "resource.type = \"bigquery_project\" AND metric.type = \"bigquery.googleapis.com/job/num_failed\"",
+        "comparison": "COMPARISON_GT",
+        "thresholdValue": 0,
+        "duration": "60s",
+        "aggregations": [
+          {
+            "alignmentPeriod": "60s",
+            "perSeriesAligner": "ALIGN_SUM"
+          }
+        ],
+        "trigger": { "count": 1 }
+      }
+    }
+  ],
+  "alertStrategy": { "autoClose": "1800s" },
+  "severity": "ERROR"
+}
